@@ -24,7 +24,7 @@ export async function api<T>(
     refresh ??= call("auth/refresh", {})
       .then((r) => r.ok)
       .finally(() => (refresh = undefined));
-    if (await refresh) res = await call(path);
+    if (await refresh) res = await call(path, body, key);
     else if (path !== "auth/me") window.location.replace("/login");
   }
   if (!res.ok) {
