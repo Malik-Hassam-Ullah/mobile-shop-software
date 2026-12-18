@@ -10,6 +10,7 @@ export type LoginOptions = {
   roles: string[];
 };
 export type Identity = {
+  forceChange: boolean;
   login: string;
   role: string;
   admin: boolean;
