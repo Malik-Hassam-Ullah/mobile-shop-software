@@ -1,42 +1,287 @@
 @import "tailwindcss";
-body{background:#f4f7fa;color:#12263a;font:16px/1.5 "Segoe UI",sans-serif}
-.login{display:grid;grid-template-columns:46% auto;background:white;min-height:100dvh}
-aside,header{background:#082b39;color:#fff;display:flex;justify-content:space-between}
-aside{flex-direction:column;position:relative;isolation:isolate;overflow:hidden;padding:9%}
-.brand,button,nav a,.back,.rows a{display:flex;align-items:center;gap:12px}
-.brand{font-size:21px;font-weight:650;letter-spacing:-.6px}
-.brand span{padding:8px;border-radius:12px;color:#062d3a;background:#60e6ca}
-small{color:#007569;letter-spacing:2px;font-size:12px;font-weight:700}
-aside small{color:#75e5ce}
-h2{font-size:clamp(36px,4vw,72px);line-height:1.06;letter-spacing:-2px;margin-top:14px;font-weight:600}
-.art{position:absolute;left:53%;top:48%;z-index:-1}
-i{position:absolute;bottom:0;width:clamp(120px,14vw,240px);aspect-ratio:1/2;transform-origin:bottom left;border-radius:2vw;border:2px solid #6ed9cd;background:linear-gradient(145deg,#167278,#082b39);box-shadow:0 8px 30px #00182244}
-i:before{content:'';display:block;margin:9% auto;border-radius:8px;background:#082b39;width:30%;height:3%}
-.login section{display:grid;place-items:center;padding:24px}
-form{width:min(100%,390px)}
-h1{font-size:36px;font-weight:650;letter-spacing:-1.4px;margin:4px 0}
-p{color:#53657a}
-label,h3{display:block;margin:24px 0 8px;font-size:14px;font-weight:600}
-input{background:white;width:100%;border:1px solid #bdcad4;padding:12px;border-radius:9px}
-input:focus{outline:2px solid teal}
-button{cursor:pointer;min-height:44px;justify-content:center;padding:0 10px}
-button:disabled{opacity:.65}
-.eye{position:absolute;right:3px;top:3px;color:#506377}
-#password{padding-right:50px}
-.primary{background:#007568;color:white;width:100%;font-weight:600;padding:14px;margin-top:30px;border-radius:9px}
-.primary:hover{background:#005a50}
-[role=alert]{color:#ac302c;margin:16px 0}
-.mobile{display:none}
-header{padding:12px 4%;align-items:center;gap:24px}
-header span{margin-right:auto}
-.workspace{display:grid;grid-template-columns:240px 1fr;max-width:1250px;margin:auto;gap:5%;padding:36px 4%}
-nav a,b{background:#d8f2ef;color:#00695e;padding:12px 18px;border-radius:9px;font-weight:600}
-.search{position:relative;margin:20px 0}
-.search svg{position:absolute;top:16px;left:14px}
-.search input{padding-left:44px}
-.rows,article{background:white;border:1px solid #dee7eb;border-radius:14px;overflow:hidden;margin-top:12px}
-.rows a,article{padding:18px;border-bottom:1px solid #eef1f3}
-.rows a:hover{background:#f1fffc}
-em{margin-left:auto;font-style:normal;font-size:13px;color:#326658}
-.back{margin-bottom:25px}
-@media(max-width:760px){.login,.workspace{grid-template-columns:1fr}.workspace{gap:20px}.mobile{display:block;margin-bottom:56px}aside,header>span,nav{display:none}.rows a{padding:12px;gap:8px;font-size:14px}b{padding:8px}.brand{font-size:17px}header{gap:6px}h1{font-size:30px}}
+body {
+  background: #f4f7fa;
+  color: #12263a;
+  font:
+    16px/1.5 "Segoe UI",
+    sans-serif;
+}
+.brand,
+button,
+nav a,
+.back,
+.rows a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.6px;
+}
+.brand span {
+  padding: 8px;
+  border-radius: 12px;
+  color: #062d3a;
+  background: #60e6ca;
+}
+small {
+  color: #007569;
+  letter-spacing: 2px;
+  font-size: 12px;
+  font-weight: 700;
+}
+h1 {
+  font-size: 36px;
+  font-weight: 650;
+  letter-spacing: -1.4px;
+  margin: 4px 0;
+}
+p {
+  color: #53657a;
+}
+label,
+h3 {
+  display: block;
+  margin: 24px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+input {
+  background: white;
+  width: 100%;
+  border: 1px solid #bdcad4;
+  padding: 12px;
+  border-radius: 9px;
+}
+input:focus {
+  outline: 2px solid teal;
+}
+button {
+  cursor: pointer;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0 10px;
+}
+button:disabled {
+  opacity: 0.65;
+}
+[role="alert"] {
+  color: #ac302c;
+  margin: 16px 0;
+}
+
+header {
+  background: #082b39;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 4%;
+  align-items: center;
+  gap: 24px;
+}
+header span {
+  margin-right: auto;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  max-width: 1250px;
+  margin: auto;
+  gap: 5%;
+  padding: 36px 4%;
+}
+nav a,
+b {
+  background: #d8f2ef;
+  color: #00695e;
+  padding: 12px 18px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+.search {
+  position: relative;
+  margin: 20px 0;
+}
+.search svg {
+  position: absolute;
+  top: 16px;
+  left: 14px;
+}
+.search input {
+  padding-left: 44px;
+}
+.rows,
+article {
+  background: white;
+  border: 1px solid #dee7eb;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.rows a,
+article {
+  padding: 18px;
+  border-bottom: 1px solid #eef1f3;
+}
+.rows a:hover {
+  background: #f1fffc;
+}
+em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 13px;
+  color: #326658;
+}
+.back {
+  margin-bottom: 25px;
+}
+@media (max-width: 760px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .workspace {
+    gap: 20px;
+  }
+  header > span,
+  nav {
+    display: none;
+  }
+  .rows a {
+    padding: 12px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  b {
+    padding: 8px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  header {
+    gap: 6px;
+  }
+  h1 {
+    font-size: 30px;
+  }
+}
+
+.login {
+  background: white;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 32px 16px;
+  color: #10192e;
+  font-size: 14px;
+}
+.login section {
+  width: min(100%, 460px);
+  min-width: 0;
+}
+.login h1 {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -1.25px;
+  margin: 0 0 6px;
+}
+.login section > p {
+  color: #65758f;
+  line-height: 1.5;
+}
+.login form {
+  border: 1px solid #e4ebf5;
+  border-radius: 22px;
+  padding: clamp(18px, 6vw, 30px);
+  margin-top: 28px;
+}
+.login label {
+  margin: 19px 0 6px;
+  font-weight: 600;
+  color: #303f59;
+}
+.login label:first-child {
+  margin-top: 0;
+}
+.field {
+  position: relative;
+  color: #8499b8;
+}
+.field > svg {
+  width: 18px;
+  height: 18px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.field > svg:first-child {
+  left: 14px;
+}
+.field > svg:last-child {
+  right: 12px;
+}
+.field input,
+.field select {
+  display: block;
+  background: white;
+  color: #14233c;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #fa7188;
+  border-radius: 12px;
+  padding: 0 40px;
+  height: 44px;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.field select {
+  cursor: pointer;
+}
+.field input::placeholder,
+.field select:invalid {
+  color: #7588a5;
+}
+.field input:focus,
+.field select:focus {
+  outline: 3px solid #ffe2e9;
+  border-color: #d91346;
+}
+.eye {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 44px;
+}
+.eye svg {
+  width: 18px;
+}
+.primary {
+  background: #df1647;
+  color: white;
+  width: 100%;
+  font-weight: 700;
+  height: 46px;
+  margin-top: 22px;
+  border-radius: 12px;
+  gap: 8px;
+}
+.primary:hover {
+  background: #be1039;
+}
+.login button:focus-visible {
+  outline: 3px solid #273859;
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .field input,
+  .field select {
+    font-size: 16px;
+  }
+  .login h1 {
+    font-size: 31px;
+  }
+}
