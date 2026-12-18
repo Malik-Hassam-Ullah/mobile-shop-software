@@ -195,3 +195,152 @@ test("selected branch restricts even owner after refresh and filter changes", as
     (await owner.get(base + "/branches?branchId=" + other.id)).body.data,
   ).toEqual([]);
 });
+
+test("posted receipts, checkout races, balances, returns, transfers and cash close", async () => {
+  const owner = client(),
+    manager = client();
+  await owner
+    .post(base + "/auth/login")
+    .send({ login: "owner", password, role: "Owner", branch: "*" })
+    .expect(201);
+  await manager
+    .post(base + "/auth/login")
+    .send({ login: "b01", password, role: "Manager", branch: "B01" })
+    .expect(201);
+  const [one, two] = await db.branch.findMany({ orderBy: { code: "asc" } });
+  const branchId = one.id,
+    unique = randomBytes(6).toString("hex");
+  const url = base + "/retail";
+  const send = (data: object, key = crypto.randomUUID(), agent = owner) =>
+    agent
+      .post(url)
+      .set("Idempotency-Key", key)
+      .send({ branchId, ...data });
+  const ok = async (data: object) => {
+    const r = await send(data);
+    if (r.status !== 201) throw Error(JSON.stringify(r.body));
+    return r.body.id as string;
+  };
+  const create = {
+    kind: "PRODUCT",
+    sku: unique,
+    name: "Fixture",
+    brand: "Test",
+    category: "Mobile",
+    price: "150.00",
+    serial: true,
+    reorder: 1,
+  };
+  await send(create, crypto.randomUUID(), manager).expect(403);
+  await send(
+    { kind: "OPEN", amount: "0", branchId: two.id },
+    crypto.randomUUID(),
+    manager,
+  ).expect(403);
+  const phone = await ok(create);
+  await send(create).expect(409);
+  const accessory = await ok({
+    ...create,
+    serial: false,
+    sku: unique + "A",
+    price: "15",
+  });
+  const imei = "00" + Date.now();
+  const buy = {
+    kind: "PURCHASE",
+    productId: phone,
+    qty: 1,
+    cost: "100",
+    party: "Fixture",
+    reference: unique,
+    cash: "0",
+    imeis: [imei, "01" + imei.slice(2)],
+  };
+  const bill = await ok(buy);
+  await send({
+    ...buy,
+    reference: unique + "A",
+    imeis: ["02" + imei.slice(2), imei],
+  }).expect(409);
+  await ok({
+    ...buy,
+    productId: accessory,
+    qty: 5,
+    cost: "10.01",
+    reference: unique + "B",
+    imeis: [],
+  });
+  const device = await db.device.findFirstOrThrow({
+    where: { productId: phone },
+  });
+  const shiftId =
+    (await db.shift.findFirst({ where: { branchId, closed: null } }))?.id ??
+    (await ok({ kind: "OPEN", amount: "500" }));
+  const cart = {
+    kind: "SALE",
+    shiftId,
+    party: "Fixture customer",
+    cash: "150",
+    items: [
+      { productId: accessory, qty: 2, price: "15" },
+      { productId: phone, deviceId: device.id, qty: 1, price: "150" },
+    ],
+  };
+  const k1 = crypto.randomUUID(),
+    k2 = crypto.randomUUID();
+  const attempts = await Promise.all([send(cart, k1), send(cart, k2)]);
+  expect(attempts.map((a) => a.status).sort()).toEqual([201, 409]);
+  const winner = attempts.findIndex((a) => a.status === 201);
+  const original = attempts[winner].body.id;
+  const key = winner === 0 ? k1 : k2;
+  expect((await send(cart, key).expect(201)).body.id).toBe(original);
+  await send({ ...cart, cash: "120" }, key).expect(409);
+  expect(
+    (await db.stock.findFirstOrThrow({ where: { productId: accessory } })).qty,
+  ).toBe(3);
+  await ok({ kind: "COLLECT", amount: "30", original });
+  await send({ kind: "COLLECT", amount: "1", original }).expect(409);
+  await ok({ kind: "PAY", amount: "50", original: bill });
+  await ok({ kind: "EXPENSE", amount: "5", note: "Delivery" });
+  await ok({ kind: "RETURN", note: "Inspected", inspected: true, original });
+  await send({
+    kind: "RETURN",
+    note: "Duplicate",
+    inspected: true,
+    original,
+  }).expect(409);
+  const transfer = await ok({
+    kind: "DISPATCH",
+    destination: two.id,
+    item: { productId: phone, qty: 1, deviceId: device.id },
+  });
+  const receive = {
+    kind: "RECEIVE",
+    original: transfer,
+    branchId: two.id,
+    imei,
+  };
+  await send({ ...receive, imei: "000000000000000" }).expect(409);
+  await ok(receive);
+  await send(receive).expect(409);
+  const own = (await manager.get(url).expect(200)).body;
+  expect(own.ledger).toHaveLength(0);
+  expect(own.docs.some((d: { kind: string }) => d.kind === "PURCHASE")).toBe(
+    false,
+  );
+  expect(own.devices.some((d: { id: string }) => d.id === device.id)).toBe(
+    false,
+  );
+  const snapshot = (await owner.get(url).expect(200)).body;
+  expect(
+    snapshot.docs.find((d: { id: string }) => d.id === original).total,
+  ).toBe("180");
+  const shift = await db.shift.findUniqueOrThrow({ where: { id: shiftId } });
+  expect(shift.expected.toFixed(2)).toBe("445.00");
+  await send({ kind: "CLOSE", amount: "0", shiftId }).expect(409);
+  await ok({ kind: "CLOSE", amount: "445", shiftId });
+  const sums = await db.journalLine.aggregate({
+    _sum: { credit: true, debit: true },
+  });
+  expect(sums._sum.credit?.equals(sums._sum.debit!)).toBe(true);
+}, 45000);
