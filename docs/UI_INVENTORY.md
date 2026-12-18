@@ -1,5 +1,4 @@
-Implemented routes are /login, /admin/dashboard and /branch/dashboard (authorized branch directory only), /admin/branches/:id and /branch/branches/:id. Login uses POST auth/login, session uses GET auth/me, directories and detail use GET branches and branches/:id. Other screens below remain planned.
-
+Implemented routes are /login, /admin/dashboard and /branch/dashboard, /admin/branches/:id and /branch/branches/:id. Login uses POST auth/login, session uses GET auth/me, directories and detail use GET branches and branches/:id. The dashboard now includes net sales, invoices, stock, open drawers and recent activity. Under the authorized portal prefix, inventory, products/new, purchases, purchases/new, sales, customers, suppliers, pos, transfers, cash-register, expenses, accounts, documents/:id and history read GET retail and post typed commands with POST retail. Access uses GET and POST access and POST auth/password. The full route plan below still includes unimplemented capabilities. See PROGRESS and SHOP_GUIDE.
 ## 3. Portals, navigation and route inventory
 
 ### 3.1 Common routes and login
@@ -65,4 +64,5 @@ Every list: header/breadcrumb, authorized primary CTA, search, status/date/locat
 Global search permissions: search allowed records by invoice, SKU/model, barcode, exact IMEI or customer phone; redact private records and costs for unauthorized users. Never return all IMEIs or customer phone directories to mobile caches by default.
 
 ---
+
 
