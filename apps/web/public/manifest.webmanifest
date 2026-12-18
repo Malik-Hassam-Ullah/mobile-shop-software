@@ -1,0 +1,17 @@
+{
+  "name": "Mobile Retail ERP",
+  "short_name": "Mobile Retail",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/login",
+  "theme_color": "#082b39",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any maskable"
+    }
+  ]
+}
