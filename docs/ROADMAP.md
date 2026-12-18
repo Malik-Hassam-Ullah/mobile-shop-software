@@ -1,3 +1,9 @@
+Use TASKS.md for live status and PROGRESS.md for verification evidence.
+
+## 13. Detailed milestone roadmap and gating
+
+All phases retain integration with earlier phases; not independent dummy modules. Accounting foundation is intentionally early, so purchase/POS never bypass ledger. Time estimates depend on agent access, human decisions, testing and complexity; **no automatic completion deadline or guarantee**. Each phase ends with a demonstrable real workflow, tests and a status record.
+
 | Phase | Build scope | Exit evidence |
 |---|---|---|
 | P00 Scope and repository discovery | Read specification, inspect repo, record owner decisions/flags, define acceptance, ERD and UI map, issue tracker, dependency graph | docs created, no destructive edits, confirmed exclusions, blocking decisions listed |
@@ -21,6 +27,3 @@ Parallel work may occur on nondependent UI/tests if the agent can coordinate and
 
 ---
 
-## 14. Agent execution protocol (persistent task state)
-
-### 14.1 Before coding
