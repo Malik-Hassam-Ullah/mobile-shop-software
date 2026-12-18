@@ -4,7 +4,7 @@ Development only. Read [current verification](docs/PROGRESS.md) and the [contrac
 
 ## Local PostgreSQL 18 on Windows
 
-Use Node 24.12, pnpm 11.25.0 and PostgreSQL 18 installed in Program Files. From PowerShell 7 in this folder, with ports 55483, 5173 and 3100 free, run
+Use Node 24.12, pnpm 11.25.0 and PostgreSQL 18 installed in Program Files. From PowerShell 7 in this folder, with ports 55483, 5173 and 31583 free, run
 
 ```powershell
 ./scripts/local-test.ps1
@@ -28,3 +28,4 @@ Use a clean checkout with Docker Compose v2. Copy .env.example to .env and repla
 Stop the dev app first. The integration suite migrates a dedicated local erp_test and rotates fictional fixture passwords. E2E requires the local developer demo seed and Edge or `pnpm exec playwright install chromium`. Use `pnpm verify`. The Windows local cluster additionally supports `./scripts/db-check.ps1` to apply SQL and test constraints inside a rolled-back schema.
 
 No production onboarding or live posting is enabled. See docs/DECISIONS.md before advancing to a pilot.
+
