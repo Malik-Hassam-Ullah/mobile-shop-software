@@ -26,3 +26,7 @@ jobs:
       - name: Check SQL invariants
         run: |
           (echo 'BEGIN; CREATE SCHEMA verify_erp; SET LOCAL search_path TO verify_erp;'; cat packages/database/migrations/*/migration.sql tests/*.sql; echo 'ROLLBACK;') | docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U shop -d erp_test
+      - name: Verify posted fixtures
+        run: docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U shop -d erp_test < scripts/reconcile.sql
+      - name: Verify offline fallback
+        run: node tests/pwa.mjs
