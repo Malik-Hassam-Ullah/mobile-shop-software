@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  argon2: true
+  '@prisma/engines': true
+  prisma: true
+  esbuild: true
+  '@nestjs/core': false
+  '@prisma/client': false
+  sharp: false
+  unrs-resolver: false
+  core-js: false
