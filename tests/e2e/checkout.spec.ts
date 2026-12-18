@@ -23,11 +23,12 @@ test("receive stock, sell one, reload and print invoice, check inventory and dra
   );
   await btn("Sign in").click();
   await link("Cash register").click();
-  await expect(page.locator("article").first()).toBeVisible();
-  if (await btn("Open shift").isVisible()) {
-    await field("Opening float (PKR)").fill("100");
-    await commit("Open shift");
-  }
+  await expect(btn("Open shift")).toBeVisible();
+  await field("Opening float (PKR)").fill("100");
+  await commit("Open shift");
+  await expect(
+    page.getByRole("heading", { name: "Register open" }),
+  ).toBeVisible();
   await link("Inventory").click();
   await link("+ Add product").click();
   await field("Product name").fill(sku);
