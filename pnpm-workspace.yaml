@@ -11,3 +11,5 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
   core-js: false
+  '@parcel/watcher': false
+  '@scarf/scarf': false
