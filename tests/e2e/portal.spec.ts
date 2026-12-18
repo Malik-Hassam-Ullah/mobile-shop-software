@@ -2,6 +2,8 @@ import {test,expect} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 for(const width of [360,390,768,1024,1440]){
  test('portal at '+width,async({page},info)=>{
+ let refreshes=0
+ page.on('request',req=>{if(req.url().endsWith('/auth/refresh'))refreshes++})
  const admin=width>800
  await page.setViewportSize({width,height:850})
  await page.goto('/')
@@ -17,5 +19,7 @@ for(const width of [360,390,768,1024,1440]){
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
  await page.getByLabel('Sign out').click()
  await expect(page.getByLabel('Username or email')).toBeVisible()
+ expect(refreshes).toBe(0)
  })
 }
+
