@@ -1,3 +1,15 @@
+Development only. No public deployment. See README.md for implemented commands. Docker smoke test remains pending.
+
+## 11. Security, privacy, reliability and operational requirements
+
+### 11.1 Threats and control requirements
+
+- HTTPS everywhere outside local, secure headers (CSP, HSTS once deployment validated, anti-framing), strict origin/CORS, CSRF protection when cookies used, safe sanitization, no raw SQL interpolation, validation, uploads restricted/private, no arbitrary redirect URLs. Password hashing Argon2id with reviewed parameters, refresh rotation/revoke, owner MFA, rate limits, lockout strategy without abuse; secrets in environment/secret manager, never Git, logs or frontend bundle.
+- Enforce org/branch and action permission on **every** endpoint including GET reports, export downloads, file access, sockets, IDs, notification source and background jobs. Redact fields. Cross-branch availability safe projection only. Object storage private, signed/authorized download with short expiry; attachment serving content validation, size/virus scanning strategy. Restrict access to payroll, customer identity docs, costs, bank details. Data minimization, retention/legal policy and access audit.
+- Do not store full payment card numbers, PIN/CVV, online banking passwords, activation lock credentials or plaintext passwords. Record masked/reference-only payment confirmation. No live external integration until provider credentials and acceptance tests validated. Validate actual applicable local law/tax/identity retention and employee attendance requirements before production; exact policies owner/legal/accountant decisions.
+- Privacy-safe structured logs with request ID, user/branch ID, endpoint, latency and error code; avoid customer phone, complete IMEI in routine logs, secrets, sensitive request bodies. Tamper-resistant audit and least-privileged DB/backup roles, restricted operator actions. Audit changes to roles, scopes, prices, money and stock.
+- Use dependency and secret scanning, patching and vulnerability review; run security negative tests and external review for production. Do not deploy demo passwords/data or open Swagger/database to public network.
+
 ### 11.2 Reliability and capacity
 
 Initial design target (validate with owner before launch, not measured claims): 10 branches; 50 concurrent active users, 100,000 catalog/serialized history records and 1 million movement/journal lines over growth; common list/lookup p95 under 500 ms server-side and checkout p95 under 2 seconds excluding printer/payment verification in a representative staging load test. Bound export sizes and run jobs async; indexes and pagination; query instrumentation and N+1 elimination; no unbounded history requests. Support adding branches without code changes. Define production sizing from observed load and actual network. Restore/uptime goals proposed: daily encrypted backup + point-in-time recovery where supported, RPO target <= 15 minutes with continuous WAL/managed service, RTO target <= 4 hours after validated restore drill. Confirm budget and operational goals, state measured RPO/RTO rather than promise target. Monitor CPU/memory/storage, DB connections/errors/locks, queue lag, backup health and security events. Health/readiness checks and graceful shutdown (stop new work, complete or rollback in-flight operations).
@@ -36,8 +48,4 @@ These are required future deliverables of the coding agent; this specification i
 Separate dev/test/staging/prod databases, storage buckets, credentials and domains. CI on PR: frozen install, lint, typecheck, unit/integration real DB, migration test new and upgrade schema, E2E critical flows, build, scan dependencies/secrets, upload test reports. Staging deploy immutable image built from verified commit; smoke tests and restore validation, QA and owner acceptance. Production deploy explicitly approved, backup verified, migrations reviewed and backwards-compatible when possible, rollout plan, HTTPS/domain and secure secrets, monitor readiness and logs. For irreversible schema migration backup/forward-fix plan; rollback app only if schema compatible. No agent auto-deploy to live shops or live payment systems. Operator runbook for create owner securely, add branch/register/user, set prices, hardware, backup/restore, incident response, token revoke, maintenance, reconcile and contact support.
 
 ---
-
-## 13. Detailed milestone roadmap and gating
-
-All phases retain integration with earlier phases; not independent dummy modules. Accounting foundation is intentionally early, so purchase/POS never bypass ledger. Time estimates depend on agent access, human decisions, testing and complexity; **no automatic completion deadline or guarantee**. Each phase ends with a demonstrable real workflow, tests and a status record.
 
