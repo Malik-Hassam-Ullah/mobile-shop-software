@@ -33,7 +33,13 @@ import {
   Identity,
   LoginOptions,
 } from "../../../packages/contracts";
-import type { Prisma } from "@prisma/client";
+import {
+  accessAction,
+  changePassword,
+  AccountData,
+} from "../../../packages/contracts/access";
+import { ConflictException } from "@nestjs/common";
+import { Prisma } from "@prisma/client";
 
 const digest = (key: string) => createHash("sha256").update(key).digest("hex");
 const throttle = { default: { limit: 12, ttl: 60000 } };
@@ -226,6 +232,7 @@ class Portal {
             login: true,
             orgId: true,
             role: true,
+            forceChange: true,
             assignments: { select: { branchId: true } },
           },
         },
@@ -245,12 +252,14 @@ class Portal {
       throw new UnauthorizedException();
     return { ...user, branch };
   }
-  private async current(req: Request) {
+  private async current(req: Request, allowChange = false) {
     try {
-      return await this.checkContext({
+      const current = await this.checkContext({
         access: digest(req.cookies.sid || ""),
         expires: { gt: new Date() },
       });
+      if (current.forceChange && !allowChange) throw new ForbiddenException();
+      return current;
     } catch (error) {
       if (req.cookies.rid) req.res!.setHeader("X-Session-Refresh", "1");
       throw error;
@@ -271,9 +280,198 @@ class Portal {
       req.res!.locals.id,
     );
   }
-  @Get("auth/me") async me(@Req() req: Request): Promise<Identity> {
+  @Get("access") async access(@Req() req: Request): Promise<AccountData> {
     const user = await this.current(req);
+    const { orgId } = user;
+    const admin =
+      !user.branch &&
+      user.role.grants.includes("admin") &&
+      user.role.grants.includes("branches.all");
+    const sessions = await this.db.session.findMany({
+      where: {
+        user: { orgId },
+        userId: admin ? undefined : user.id,
+        revoked: false,
+        until: { gt: new Date() },
+        roleId: { not: null },
+      },
+      include: {
+        user: { select: { login: true } },
+        branch: { select: { code: true } },
+      },
+      orderBy: { until: "desc" },
+    });
+    const users = admin
+      ? await this.db.user.findMany({
+          where: { orgId },
+          select: {
+            id: true,
+            active: true,
+            login: true,
+            role: { select: { name: true } },
+            assignments: { select: { branch: { select: { code: true } } } },
+          },
+          orderBy: { login: "asc" },
+        })
+      : [];
+    const events = admin
+      ? await this.db.audit.findMany({
+          where: { orgId },
+          take: 100,
+          orderBy: { created: "desc" },
+          include: { users: { select: { login: true } } },
+        })
+      : [];
     return {
+      admin,
+      users: users.map((x) => ({
+        id: x.id,
+        login: x.login,
+        active: x.active,
+        role: x.role.name,
+        branches: x.assignments.map((a) => a.branch.code).join(", "),
+      })),
+      events: events.map((e) => ({
+        login: e.users?.login || "System",
+        created: e.created.toISOString(),
+        action: e.action,
+      })),
+      sessions: sessions.map((x) => ({
+        id: x.id,
+        login: x.user.login,
+        branch: x.branch?.code || "All",
+        until: x.until.toISOString(),
+        current: x.access === digest(req.cookies.sid),
+      })),
+    };
+  }
+  @Post("access") async manage(@Req() req: Request, @Body() body: unknown) {
+    const user = await this.current(req);
+    const { orgId } = user;
+    const admin =
+      !user.branch &&
+      user.role.grants.includes("admin") &&
+      user.role.grants.includes("branches.all");
+    const a = accessAction.parse(body);
+    if (!admin && a.kind !== "REVOKE") throw new ForbiddenException();
+    const passwordHash = a.kind === "MANAGER" ? await hash(a.password) : "";
+    try {
+      return await this.db.$transaction(async (tx) => {
+        let target: string;
+        if (a.kind === "REVOKE") {
+          const result = await tx.session.updateMany({
+            where: {
+              id: a.id,
+              user: { orgId },
+              userId: admin ? undefined : user.id,
+              revoked: false,
+            },
+            data: { revoked: true },
+          });
+          if (!result.count) throw new NotFoundException();
+          target = a.id;
+        } else if (a.kind === "BRANCH") {
+          const row = await tx.branch.create({
+            data: { orgId, name: a.name, address: a.address, code: a.code },
+          });
+          await tx.location.create({
+            data: { orgId, branchId: row.id, code: "MAIN" },
+          });
+          target = row.id;
+        } else if (a.kind === "MANAGER") {
+          const role = await tx.role.findFirst({
+            where: { orgId, name: "Manager" },
+          });
+          if (
+            !role ||
+            role.grants.includes("admin") ||
+            role.grants.includes("branches.all") ||
+            !(await tx.branch.findFirst({
+              where: { orgId, id: a.branchId, active: true },
+            }))
+          )
+            throw new ForbiddenException();
+          const row = await tx.user.create({
+            data: {
+              orgId,
+              roleId: role.id,
+              login: a.login,
+              email: a.email,
+              passwordHash,
+              forceChange: true,
+            },
+          });
+          await tx.assignment.create({
+            data: { orgId, branchId: a.branchId, userId: row.id },
+          });
+          target = row.id;
+        } else {
+          const result = await tx.user.updateMany({
+            where: { orgId, id: a.id, role: { name: "Manager" } },
+            data: { active: a.active },
+          });
+          if (!result.count) throw new ForbiddenException();
+          if (!a.active)
+            await tx.session.updateMany({
+              where: { userId: a.id },
+              data: { revoked: true },
+            });
+          target = a.id;
+        }
+        await tx.audit.create({
+          data: audit(
+            req,
+            a.kind + ":" + target + (a.kind === "ACCESS" ? ":" + a.active : ""),
+            user,
+          ),
+        });
+        return { id: target };
+      });
+    } catch (e) {
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === "P2002"
+      )
+        throw new ConflictException(
+          "This code, email or username is already in use.",
+        );
+      throw e;
+    }
+  }
+  @Throttle(throttle)
+  @Post("auth/password")
+  async password(@Req() req: Request, @Body() body: unknown) {
+    const user = await this.current(req, true);
+    const a = changePassword.parse(body);
+    const old = await this.db.user.findUniqueOrThrow({
+      where: { id: user.id },
+    });
+    if (
+      !(await verify(old.passwordHash, a.current)) ||
+      a.current === a.password
+    )
+      throw new ConflictException(
+        "Check your current password and choose a different new password.",
+      );
+    const passwordHash = await hash(a.password);
+    await this.db.$transaction(async (tx) => {
+      const changed = await tx.user.updateMany({
+        where: { id: user.id, passwordHash: old.passwordHash, active: true },
+        data: { passwordHash, forceChange: false },
+      });
+      if (!changed.count) throw new UnauthorizedException();
+      await tx.session.updateMany({
+        where: { userId: user.id },
+        data: { revoked: true },
+      });
+      await tx.audit.create({ data: audit(req, "password.changed", user) });
+    });
+    return { ok: true };
+  }
+  @Get("auth/me") async me(@Req() req: Request): Promise<Identity> {
+    const user = await this.current(req, true);
+    return {
+      forceChange: user.forceChange,
       login: user.login,
       role: user.role.name,
       admin: user.role.grants.includes("admin"),
