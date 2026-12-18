@@ -1,3 +1,6 @@
+Current routes under /api/v1 are GET health/live, health/ready, auth/me, branches, branches/:id and POST auth/login, auth/refresh, auth/logout. Supply Origin matching APP_ORIGIN and X-ERP header value 1 for writes. Login takes login and password. Use cookies for subsequent requests. Branch filters support q, branchId, page and pageSize. All additional resources below are planned.
+
+## 9. API contract (versioned and typed)
 
 Base /api/v1, JSON, versioned OpenAPI, pagination/filtering. For protected operations derive org/user from session. Active branch may be passed from authorized UI context but check membership, action and record ownership at server; never trust arbitrary branch_id from body/query. All list and export endpoints share ACL-filtered query builder. Scope record lookup with org+branch instead of fetching first then trusting frontend. Return 404 for inaccessible IDs when appropriate to prevent enumeration, 403 for forbidden actions. No credentials/PII in URL or logs.
 
@@ -73,3 +76,11 @@ Content-Type: application/json
   ],
   "payments": [
     {"method": "CASH", "appliedAmount": "120000.00", "tenderedAmount": "120000.00"}
+  ],
+  "approvalId": null
+}
+```
+The quote, exact IDs, item availability and sum are validated on backend; example amount is illustrative, dependent on configured product prices. Successful response includes saleId, invoiceNo, total/tax/discount/paid/due as decimal strings, invoice URL or render data, commit time, requestId. Conflict code DEVICE_UNAVAILABLE, PRICE_CHANGED, DISCOUNT_APPROVAL_REQUIRED, REGISTER_CLOSED, INSUFFICIENT_STOCK, PERIOD_LOCKED or IDEMPOTENCY_CONFLICT with safe correction. Never accept client cost/profit/ledger or status as authoritative.
+
+---
+
