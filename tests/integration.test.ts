@@ -344,3 +344,80 @@ test("posted receipts, checkout races, balances, returns, transfers and cash clo
   });
   expect(sums._sum.credit?.equals(sums._sum.debit!)).toBe(true);
 }, 45000);
+
+test("provisioned manager must rotate password, cannot administer users, and loses access on revocation", async () => {
+  const service = await createApp(db);
+  await service.init();
+  const actor = () =>
+    request
+      .agent(service.getHttpServer())
+      .set("Origin", origin)
+      .set("X-ERP", "1");
+  try {
+    const admin = actor(),
+      staff = actor();
+    const login = "staff" + randomBytes(7).toString("hex");
+    const temporary = randomBytes(18).toString("hex");
+    const branch = await db.branch.findFirstOrThrow({ where: { code: "B02" } });
+    await admin
+      .post(base + "/auth/login")
+      .send({ login: "owner", password, role: "Owner", branch: "*" })
+      .expect(201);
+    const account = await admin
+      .post(base + "/access")
+      .send({
+        kind: "MANAGER",
+        branchId: branch.id,
+        login,
+        password: temporary,
+      })
+      .expect(201);
+    const credentials = {
+      login,
+      password: temporary,
+      branch: "B02",
+      role: "Manager",
+    };
+    await staff
+      .post(base + "/auth/login")
+      .send(credentials)
+      .expect(201);
+    expect((await staff.get(base + "/auth/me")).body.forceChange).toBe(true);
+    await staff.get(base + "/retail").expect(403);
+    await staff
+      .post(base + "/auth/password")
+      .send({ current: temporary, password })
+      .expect(201);
+    await staff.get(base + "/auth/me").expect(401);
+    await staff
+      .post(base + "/auth/login")
+      .send(credentials)
+      .expect(401);
+    await staff
+      .post(base + "/auth/login")
+      .send({ ...credentials, password })
+      .expect(201);
+    await staff
+      .post(base + "/access")
+      .send({ kind: "BRANCH", name: "X", address: "Street", code: "X1" })
+      .expect(403);
+    const profile = (await staff.get(base + "/access").expect(200)).body;
+    expect(profile.users).toEqual([]);
+    expect(profile.events).toEqual([]);
+    await admin
+      .post(base + "/access")
+      .send({ kind: "REVOKE", id: profile.sessions[0].id })
+      .expect(201);
+    await staff.get(base + "/retail").expect(401);
+    await admin
+      .post(base + "/access")
+      .send({ kind: "ACCESS", id: account.body.id, active: false })
+      .expect(201);
+    await staff
+      .post(base + "/auth/login")
+      .send({ ...credentials, password })
+      .expect(401);
+  } finally {
+    await service.close();
+  }
+}, 30000);
