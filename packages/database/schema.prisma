@@ -1,0 +1,92 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+}
+model Organization {
+ id String @id @default(uuid()) @db.Uuid
+ name String @unique
+ branches Branch[]
+ roles Role[]
+ users User[]
+ @@map("organizations")
+}
+model Branch {
+ id String @id @default(uuid()) @db.Uuid
+ orgId String @map("org_id") @db.Uuid
+ org Organization @relation(fields:[orgId],references:[id])
+ name String
+ code String
+ address String
+ active Boolean @default(true)
+ members Assignment[]
+ locations Location[]
+ @@unique([orgId,id])
+ @@unique([orgId,code])
+ @@map("branches")
+}
+model Location {
+ id String @id @default(uuid()) @db.Uuid
+ orgId String @map("org_id") @db.Uuid
+ branchId String @map("branch_id") @db.Uuid
+ branch Branch @relation(fields:[orgId,branchId],references:[orgId,id])
+ code String
+ @@unique([branchId,code])
+ @@map("locations")
+}
+model Role {
+ id String @id @default(uuid()) @db.Uuid
+ orgId String @map("org_id") @db.Uuid
+ org Organization @relation(fields:[orgId],references:[id])
+ name String
+ grants String[]
+ users User[]
+ @@unique([orgId,id])
+ @@unique([orgId,name])
+ @@map("roles")
+}
+model User {
+ id String @id @default(uuid()) @db.Uuid
+ orgId String @map("org_id") @db.Uuid
+ org Organization @relation(fields:[orgId],references:[id])
+ login String @unique
+ passwordHash String @map("password_hash")
+ active Boolean @default(true)
+ roleId String @map("role_id") @db.Uuid
+ role Role @relation(fields:[orgId,roleId],references:[orgId,id])
+ assignments Assignment[]
+ sessions Session[]
+ @@unique([orgId,id])
+ @@map("users")
+}
+model Assignment {
+ orgId String @map("org_id") @db.Uuid
+ userId String @map("user_id") @db.Uuid
+ branchId String @map("branch_id") @db.Uuid
+ user User @relation(fields:[orgId,userId],references:[orgId,id])
+ branch Branch @relation(fields:[orgId,branchId],references:[orgId,id])
+ @@id([userId,branchId])
+ @@map("user_branches")
+}
+model Session {
+ id String @id @default(uuid()) @db.Uuid
+ userId String @map("user_id") @db.Uuid
+ user User @relation(fields:[userId],references:[id])
+ access String @unique
+ refresh String @unique
+ expires DateTime @db.Timestamptz
+ until DateTime @db.Timestamptz
+ revoked Boolean @default(false)
+ @@index([userId])
+ @@map("sessions")
+}
+model Audit {
+ id String @id @default(uuid()) @db.Uuid
+ actor String? @db.Uuid
+ orgId String? @map("org_id") @db.Uuid
+ action String
+ requestId String @map("request_id")
+ created DateTime @default(now()) @db.Timestamptz
+ @@map("audit_events")
+}
