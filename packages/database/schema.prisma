@@ -1,92 +1,191 @@
 generator client {
- provider = "prisma-client-js"
+  provider = "prisma-client-js"
 }
+
 datasource db {
- provider = "postgresql"
+  provider = "postgresql"
 }
+
 model Organization {
- id String @id @default(uuid()) @db.Uuid
- name String @unique
- branches Branch[]
- roles Role[]
- users User[]
- @@map("organizations")
+  id       String            @id @default(uuid()) @db.Uuid
+  name     String            @unique
+  branches Branch[]
+  periods  FinancialPeriod[]
+  accounts LedgerAccount[]
+  roles    Role[]
+  users    User[]
+
+  @@map("organizations")
 }
+
 model Branch {
- id String @id @default(uuid()) @db.Uuid
- orgId String @map("org_id") @db.Uuid
- org Organization @relation(fields:[orgId],references:[id])
- name String
- code String
- address String
- active Boolean @default(true)
- members Assignment[]
- locations Location[]
- @@unique([orgId,id])
- @@unique([orgId,code])
- @@map("branches")
+  id        String        @id @default(uuid()) @db.Uuid
+  orgId     String        @map("org_id") @db.Uuid
+  code      String
+  name      String
+  address   String
+  active    Boolean       @default(true)
+  org       Organization  @relation(fields: [orgId], references: [id], onDelete: NoAction)
+  lines     JournalLine[]
+  locations Location[]
+  members   Assignment[]
+
+  @@unique([orgId, id])
+  @@unique([orgId, code])
+  @@map("branches")
 }
+
 model Location {
- id String @id @default(uuid()) @db.Uuid
- orgId String @map("org_id") @db.Uuid
- branchId String @map("branch_id") @db.Uuid
- branch Branch @relation(fields:[orgId,branchId],references:[orgId,id])
- code String
- @@unique([branchId,code])
- @@map("locations")
+  id       String @id @default(uuid()) @db.Uuid
+  orgId    String @map("org_id") @db.Uuid
+  branchId String @map("branch_id") @db.Uuid
+  code     String
+  branch   Branch @relation(fields: [orgId, branchId], references: [orgId, id], onDelete: NoAction)
+
+  @@unique([branchId, code])
+  @@map("locations")
 }
+
 model Role {
- id String @id @default(uuid()) @db.Uuid
- orgId String @map("org_id") @db.Uuid
- org Organization @relation(fields:[orgId],references:[id])
- name String
- grants String[]
- users User[]
- @@unique([orgId,id])
- @@unique([orgId,name])
- @@map("roles")
+  id     String       @id @default(uuid()) @db.Uuid
+  orgId  String       @map("org_id") @db.Uuid
+  name   String
+  grants String[]
+  org    Organization @relation(fields: [orgId], references: [id], onDelete: NoAction)
+  users  User[]
+
+  @@unique([orgId, id])
+  @@unique([orgId, name])
+  @@map("roles")
 }
+
 model User {
- id String @id @default(uuid()) @db.Uuid
- orgId String @map("org_id") @db.Uuid
- org Organization @relation(fields:[orgId],references:[id])
- login String @unique
- passwordHash String @map("password_hash")
- active Boolean @default(true)
- roleId String @map("role_id") @db.Uuid
- role Role @relation(fields:[orgId,roleId],references:[orgId,id])
- assignments Assignment[]
- sessions Session[]
- @@unique([orgId,id])
- @@map("users")
+  id           String         @id @default(uuid()) @db.Uuid
+  orgId        String         @map("org_id") @db.Uuid
+  login        String         @unique
+  passwordHash String         @map("password_hash")
+  active       Boolean        @default(true)
+  roleId       String         @map("role_id") @db.Uuid
+  audit_events Audit[]
+  journal      JournalEntry[]
+  sessions     Session[]
+  assignments  Assignment[]
+  org          Organization   @relation(fields: [orgId], references: [id], onDelete: NoAction)
+  role         Role           @relation(fields: [orgId, roleId], references: [orgId, id], onDelete: NoAction)
+
+  @@unique([orgId, id])
+  @@map("users")
 }
+
 model Assignment {
- orgId String @map("org_id") @db.Uuid
- userId String @map("user_id") @db.Uuid
- branchId String @map("branch_id") @db.Uuid
- user User @relation(fields:[orgId,userId],references:[orgId,id])
- branch Branch @relation(fields:[orgId,branchId],references:[orgId,id])
- @@id([userId,branchId])
- @@map("user_branches")
+  orgId    String @map("org_id") @db.Uuid
+  userId   String @map("user_id") @db.Uuid
+  branchId String @map("branch_id") @db.Uuid
+  branch   Branch @relation(fields: [orgId, branchId], references: [orgId, id], onDelete: NoAction)
+  user     User   @relation(fields: [orgId, userId], references: [orgId, id], onDelete: NoAction)
+
+  @@id([userId, branchId])
+  @@map("user_branches")
 }
+
 model Session {
- id String @id @default(uuid()) @db.Uuid
- userId String @map("user_id") @db.Uuid
- user User @relation(fields:[userId],references:[id])
- access String @unique
- refresh String @unique
- expires DateTime @db.Timestamptz
- until DateTime @db.Timestamptz
- revoked Boolean @default(false)
- @@index([userId])
- @@map("sessions")
+  id      String   @id @default(uuid()) @db.Uuid
+  userId  String   @map("user_id") @db.Uuid
+  access  String   @unique
+  refresh String   @unique
+  expires DateTime @db.Timestamptz(6)
+  until   DateTime @db.Timestamptz(6)
+  revoked Boolean  @default(false)
+  user    User     @relation(fields: [userId], references: [id], onDelete: NoAction)
+
+  @@index([userId])
+  @@map("sessions")
 }
+
 model Audit {
- id String @id @default(uuid()) @db.Uuid
- actor String? @db.Uuid
- orgId String? @map("org_id") @db.Uuid
- action String
- requestId String @map("request_id")
- created DateTime @default(now()) @db.Timestamptz
- @@map("audit_events")
+  id        String   @id @default(uuid()) @db.Uuid
+  actor     String?  @db.Uuid
+  orgId     String?  @map("org_id") @db.Uuid
+  action    String
+  requestId String   @map("request_id")
+  created   DateTime @default(now()) @db.Timestamptz(6)
+  users     User?    @relation(fields: [orgId, actor], references: [orgId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("audit_events")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model FinancialPeriod {
+  id            String         @id @db.Uuid
+  orgId         String         @map("org_id") @db.Uuid
+  firstDay      DateTime       @map("first_day") @db.Date
+  lastDay       DateTime       @map("last_day") @db.Date
+  locked        Boolean        @default(true)
+  organizations Organization   @relation(fields: [orgId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  journal       JournalEntry[]
+
+  @@unique([orgId, id])
+  @@map("financial_periods")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model JournalEntry {
+  id                    String              @id @db.Uuid
+  orgId                 String              @map("org_id") @db.Uuid
+  periodId              String              @map("period_id") @db.Uuid
+  actor                 String              @db.Uuid
+  docNo                 String              @map("doc_no")
+  sourceId              String              @map("source_id") @db.Uuid
+  event                 String
+  businessDate          DateTime            @map("business_date") @db.Date
+  createdXid            Unsupported("xid8") @default(dbgenerated("pg_current_xact_id()")) @map("created_xid")
+  postedAt              DateTime            @default(now()) @map("posted_at") @db.Timestamptz(6)
+  reversalOf            String?             @map("reversal_of") @db.Uuid
+  currency              String              @default("PKR")
+  users                 User                @relation(fields: [orgId, actor], references: [orgId, id], onDelete: NoAction, onUpdate: NoAction)
+  periods               FinancialPeriod     @relation(fields: [orgId, periodId], references: [orgId, id], onDelete: NoAction, onUpdate: NoAction)
+  journal               JournalEntry?       @relation("journal_entriesTojournal_entries", fields: [orgId, reversalOf], references: [orgId, id], onDelete: NoAction, onUpdate: NoAction)
+  other_journal_entries JournalEntry?       @relation("journal_entriesTojournal_entries")
+  lines                 JournalLine[]
+
+  @@unique([orgId, docNo])
+  @@unique([orgId, id])
+  @@unique([orgId, reversalOf])
+  @@unique([orgId, sourceId, event])
+  @@index([orgId, businessDate], map: "journal_date")
+  @@map("journal_entries")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model JournalLine {
+  id        String        @id @db.Uuid
+  orgId     String        @map("org_id") @db.Uuid
+  entryId   String        @map("entry_id") @db.Uuid
+  accountId String        @map("account_id") @db.Uuid
+  branchId  String        @map("branch_id") @db.Uuid
+  debit     Decimal       @db.Decimal(18, 2)
+  credit    Decimal       @db.Decimal(18, 2)
+  accounts  LedgerAccount @relation(fields: [orgId, accountId], references: [orgId, id], onDelete: NoAction, onUpdate: NoAction)
+  branches  Branch        @relation(fields: [orgId, branchId], references: [orgId, id], onDelete: NoAction, onUpdate: NoAction)
+  journal   JournalEntry  @relation(fields: [orgId, entryId], references: [orgId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([orgId, branchId, accountId], map: "line_account")
+  @@index([entryId], map: "line_entry")
+  @@map("journal_lines")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model LedgerAccount {
+  id            String        @id @db.Uuid
+  orgId         String        @map("org_id") @db.Uuid
+  code          String
+  name          String
+  kind          String
+  postable      Boolean       @default(true)
+  lines         JournalLine[]
+  organizations Organization  @relation(fields: [orgId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([orgId, code])
+  @@unique([orgId, id])
+  @@map("ledger_accounts")
 }
