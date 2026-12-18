@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import request from "supertest";
 import { createApp } from "../apps/api/src/app";
 import { connect } from "../packages/database/db";
-import { seed } from "../packages/database/demo";
+import { seed, addDemoEmails } from "../packages/database/demo";
 import type { INestApplication } from "@nestjs/common";
 import { hash } from "argon2";
 const url = new URL(process.env.TEST_DATABASE_URL!);
@@ -38,6 +38,7 @@ beforeAll(async () => {
       data: { passwordHash: await hash(password), active: true },
     });
   }
+  await addDemoEmails(db);
   app = await createApp(db);
   await app.init();
 }, 90000);
@@ -58,7 +59,7 @@ test("health and request protection", async () => {
     .expect(403);
   await client()
     .post(base + "/auth/login")
-    .send({ login: "owner", password: "incorrect" })
+    .send({ branch: "*", role: "Owner", login: "owner", password: "incorrect" })
     .expect(401);
   await client()
     .get(base + "/branches")
@@ -68,7 +69,7 @@ test("owner sees ten, managers only assigned rows, no cross-branch ID or filter 
   const owner = client();
   await owner
     .post(base + "/auth/login")
-    .send({ login: "owner", password })
+    .send({ branch: "*", role: "Owner", login: "owner", password })
     .expect(201);
   const {
     body: { data },
@@ -79,7 +80,7 @@ test("owner sees ten, managers only assigned rows, no cross-branch ID or filter 
       login = data[i].code.toLowerCase();
     await user
       .post(base + "/auth/login")
-      .send({ login, password })
+      .send({ branch: data[i].code, role: "Manager", login, password })
       .expect(201);
     expect((await user.get(base + "/branches").expect(200)).body.data).toEqual([
       data[i],
@@ -111,7 +112,7 @@ test("replayed refresh token fails and live role changes apply to the current se
   const agent = client();
   const login = await agent
     .post(base + "/auth/login")
-    .send({ login: "b01", password })
+    .send({ branch: "B01", role: "Manager", login: "b01", password })
     .expect(201);
   const previous = (login.headers["set-cookie"] as unknown as string[])
     .map((value) => value.split(";")[0])
@@ -148,3 +149,49 @@ test("replayed refresh token fails and live role changes apply to the current se
     .send({})
     .expect(201);
 }, 15000);
+
+test("login options reveal only names and codes, wrong context is rejected", async () => {
+  const { body } = await client()
+    .get(base + "/auth/options")
+    .expect(200);
+  expect(body.branches[0]).toEqual({ code: "B01", name: "Demo Shop 1" });
+  expect(body.roles).toEqual(["Manager", "Owner"]);
+  for (const [branch, role] of [
+    ["B02", "Manager"],
+    ["*", "Manager"],
+    ["B01", "Owner"],
+  ]) {
+    await client()
+      .post(base + "/auth/login")
+      .send({ branch, role, login: "b01", password })
+      .expect(401);
+  }
+  await client()
+    .post(base + "/auth/login")
+    .send({ login: "owner", password })
+    .expect(422);
+});
+test("selected branch restricts even owner after refresh and filter changes", async () => {
+  const owner = client();
+  await owner
+    .post(base + "/auth/login")
+    .send({
+      branch: "B02",
+      role: "Owner",
+      login: "OWNER@demo.example",
+      password,
+    })
+    .expect(201);
+  await owner
+    .post(base + "/auth/refresh")
+    .send({})
+    .expect(201);
+  expect((await owner.get(base + "/auth/me")).body.branch).toBe("B02");
+  const listed = (await owner.get(base + "/branches").expect(200)).body.data;
+  expect(listed.map((b: { code: string }) => b.code)).toEqual(["B02"]);
+  const other = await db.branch.findFirstOrThrow({ where: { code: "B01" } });
+  await owner.get(base + "/branches/" + other.id).expect(404);
+  expect(
+    (await owner.get(base + "/branches?branchId=" + other.id)).body.data,
+  ).toEqual([]);
+});
