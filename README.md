@@ -2,6 +2,8 @@
 
 Development only. Read [current verification](docs/PROGRESS.md) and the [contract](docs/MASTER_SPECIFICATION.md) before using this repository. Never load actual shop data or expose development servers publicly.
 
+[Walk through a cash sale, return, collection, transfer and register close](docs/SHOP_GUIDE.md).
+
 ## Local PostgreSQL 18 on Windows
 
 Use Node 24.12, pnpm 11.25.0 and PostgreSQL 18 installed in Program Files. From PowerShell 7 in this folder, with ports 55483, 5173 and 31583 free, run `./scripts/setup.ps1 -Native -Demo`. Omit -Demo for an empty system. Equivalent manual steps follow.
@@ -34,9 +36,10 @@ Use a clean checkout with Docker Compose v2. Copy .env.example to .env and repla
 
 ## Verification
 
-Stop the dev app first. The integration suite migrates a dedicated local erp_test and rotates fictional fixture passwords. E2E requires the local developer demo seed and Edge or `pnpm exec playwright install chromium`. Use `pnpm verify`. The Windows local cluster additionally supports `./scripts/db-check.ps1` to apply SQL and test constraints inside a rolled-back schema.
+Stop the dev app first. The integration suite migrates a dedicated local erp_test and rotates fictional fixture passwords. E2E runs in erp_test, reuses the fictional demo password for test logins and requires the local developer demo seed and Edge or `pnpm exec playwright install chromium`. Use `pnpm verify`. The Windows local cluster additionally supports `./scripts/db-check.ps1` to apply SQL and test constraints inside a rolled-back schema.
 
 No production onboarding or live posting is enabled. See docs/DECISIONS.md before advancing to a pilot.
+
 
 
 
