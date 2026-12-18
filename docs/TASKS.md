@@ -24,3 +24,4 @@
 - P02-M02-002 NOT_STARTED L after P02-M02-001. Add session listing, individual revocation, reset tokens, MFA, audited provisioning, assignment controls and tests for expiry and account recovery.
 - P03-M13-001 PASSED M after identity schema. T20 SQL subset in tests/journal.sql.
 - P03-M13-002 NOT_STARTED L after P02 controls. Transactional posting service, journal reversals, chart and period interfaces, scoped idempotency and reconciliation tests.
+- P02-M02-003 PASSED M after P02-M02-001. Select role and branch at sign-in. Verify scoped reads after refresh and rejection of invalid combinations in tests/integration.test.ts and login UX in tests/e2e/portal.spec.ts.
