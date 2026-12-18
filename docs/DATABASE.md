@@ -18,8 +18,8 @@ erDiagram
  Account ||--o{ Line : classifies
  Branch ||--o{ Line : attributes
 ```
-Field dictionary and constraints follow §8.2 below. Prisma schema records implemented subset.
-Use same pattern for receiving, dispatch/receipt, returns, collection, supplier payments, adjustments and other posting commands. External bank/wallet integration (not included) would require explicit provider idempotency, verified webhook and reconciliation saga, not an imaginary ACID guarantee over third-party systems.
+
+Implemented tables and fields are in packages/database/schema.prisma. SQL migrations also enforce immutability, period checks and deferred journal balance. Target dictionary follows.
 
 ## 8. PostgreSQL implementation design
 
@@ -130,4 +130,3 @@ Enforce with DB constraints and transactional services; unit tests alone insuffi
 
 ---
 
-## 9. API contract (versioned and typed)
