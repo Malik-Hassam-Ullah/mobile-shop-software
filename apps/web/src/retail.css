@@ -1,0 +1,394 @@
+.retail {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  max-width: 1600px;
+  margin: auto;
+  color: #12263a;
+  font-size: 14px;
+}
+.retail nav {
+  background: #fff;
+  border-right: 1px solid #e3eaf2;
+  padding: 24px 14px;
+  min-height: calc(100vh - 68px);
+}
+.retail nav small {
+  display: block;
+  margin: 8px 14px 16px;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.retail nav small:last-child {
+  margin-top: 32px;
+}
+.retail nav a {
+  background: transparent;
+  color: #496075;
+  font-weight: 500;
+  margin-bottom: 3px;
+  padding: 12px 14px;
+}
+.retail nav a.active,
+.retail nav a:hover {
+  color: #006d60;
+  background: #def5ef;
+  font-weight: 650;
+}
+.content {
+  min-width: 0;
+  padding: 30px clamp(14px, 3vw, 52px) 60px;
+}
+.retail h1 {
+  margin: 0;
+  font-size: 31px;
+}
+.retail h2 {
+  font-size: 18px;
+  font-weight: 650;
+  margin: 4px 0 12px;
+  letter-spacing: -0.35px;
+}
+.retail h3 {
+  margin: 14px 0;
+}
+.bar,
+.tools,
+.notice,
+.activity,
+.pick {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.bar {
+  margin: 14px 0;
+}
+.top {
+  margin: 0 0 24px;
+}
+.tools {
+  justify-content: start;
+}
+.retail select {
+  border: 1px solid #cedae4;
+  border-radius: 9px;
+  background: #fff;
+  min-height: 44px;
+  padding: 0 12px;
+  max-width: 100%;
+}
+.retail a {
+  color: #007265;
+  font-weight: 600;
+}
+.retail button:hover {
+  color: #007265;
+  background: #e7f9f6;
+}
+.retail .act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  padding: 0 16px;
+  min-height: 44px;
+  background: #007869;
+  color: white;
+  font-weight: 600;
+  border-radius: 10px;
+}
+.retail .act:hover {
+  background: #00584f;
+  color: white;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.metrics a {
+  background: #fff;
+  border: 1px solid #e0e8f0;
+  border-radius: 15px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.metrics svg {
+  color: #008878;
+  margin-bottom: 6px;
+}
+.metrics span {
+  font-weight: 500;
+  color: #576c7d;
+}
+.metrics strong {
+  color: #102c40;
+  font-size: clamp(19px, 1.7vw, 26px);
+  letter-spacing: -0.6px;
+}
+.metrics a:first-child {
+  background: #0b4451;
+  border-color: #0b4451;
+}
+.metrics a:first-child :is(strong, span) {
+  color: white;
+}
+.metrics a:first-child svg {
+  color: #73f0d2;
+}
+.overview,
+.posgrid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+}
+.retail article {
+  padding: 20px;
+  min-width: 0;
+  margin: 16px 0 0;
+  border: 1px solid #e0e8f0;
+}
+.retail .directory h1 {
+  font-size: 22px;
+}
+.directory {
+  margin-top: 26px;
+}
+.directory > small {
+  display: none;
+}
+.retail .rows a {
+  padding: 10px 16px;
+}
+.retail .rows b {
+  font-size: 12px;
+  padding: 7px 10px;
+}
+.retail .rows strong {
+  color: #173247;
+}
+.activity,
+.pick {
+  padding: 10px 0;
+  text-align: left;
+  width: 100%;
+  border-bottom: 1px solid #edf2f6;
+}
+.activity small,
+.pick small,
+.bar span small,
+td small {
+  display: block;
+  letter-spacing: 0;
+  color: #627385;
+  font-weight: 400;
+}
+.bars {
+  height: 160px;
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  margin: 28px 0 0;
+}
+.bars div {
+  font-size: 11px;
+  text-align: center;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+}
+.bars span {
+  display: block;
+  background: #19b49d;
+  border-radius: 6px 6px 0 0;
+  min-height: 2px;
+}
+.zero {
+  color: #687c8d;
+  text-align: center;
+  padding: 38px 12px;
+}
+.filters,
+.tradeForm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: end;
+  margin-top: 18px;
+}
+.filters {
+  grid-template-columns: 2fr 1fr 1fr;
+}
+.retail label {
+  margin: 0;
+  min-width: 0;
+}
+.retail label select,
+.retail label input:not([type="checkbox"]) {
+  width: 100%;
+  font-weight: 400;
+  margin-top: 6px;
+}
+.retail input[type="checkbox"] {
+  width: auto;
+}
+.posgrid .tradeForm {
+  grid-template-columns: 1fr;
+}
+.retail .scroll {
+  overflow: auto;
+}
+.retail table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  margin: 14px 0;
+}
+.retail td,
+.retail th {
+  text-align: left;
+  padding: 14px 12px;
+  border-bottom: 1px solid #e8eef3;
+}
+.retail th {
+  background: #f4f8fb;
+  font-size: 12px;
+  color: #556a7d;
+}
+.low {
+  color: #aa4218;
+  font-weight: 650;
+}
+.retail dialog {
+  margin: auto;
+  border-radius: 18px;
+  width: min(94vw, 420px);
+  padding: 28px;
+  color: #152e43;
+  overflow-wrap: anywhere;
+}
+.retail dialog::backdrop {
+  background: #0b263e80;
+}
+.notice {
+  background: #d5f5ed;
+  border-radius: 10px;
+  padding: 4px 14px;
+  margin-bottom: 15px;
+}
+.retail .burger {
+  display: none;
+}
+@media (max-width: 1050px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .overview,
+  .posgrid {
+    grid-template-columns: 1fr;
+  }
+  .retail {
+    grid-template-columns: 195px 1fr;
+  }
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .filters > input {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 760px) {
+  .retail {
+    display: block;
+  }
+  .retail nav {
+    display: none;
+    min-height: auto;
+  }
+  .retail nav.shown {
+    display: block;
+  }
+  .retail .burger {
+    display: flex;
+    margin: 8px 8px 0;
+  }
+  .content {
+    padding-top: 10px;
+  }
+  .retail h1 {
+    font-size: 26px;
+  }
+  .metrics {
+    gap: 8px;
+  }
+  .metrics a,
+  .retail article {
+    padding: 14px;
+  }
+  .tradeForm {
+    grid-template-columns: 1fr;
+  }
+  .retail .tools {
+    width: 100%;
+    gap: 8px;
+  }
+  .tools select {
+    min-width: 0;
+    flex: 1;
+  }
+  .retail input,
+  .retail select {
+    font-size: 16px;
+  }
+  .retail .act {
+    padding: 0 12px;
+  }
+  .overview,
+  .posgrid {
+    gap: 0;
+  }
+  .retail .scroll {
+    max-width: 100%;
+  }
+}
+@media print {
+  body {
+    background: white;
+  }
+  .retail,
+  .retail .content {
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+  .retail nav,
+  header,
+  .retail .bar.top,
+  .retail button,
+  .notice,
+  .retail article:not(.invoice) {
+    display: none !important;
+  }
+  .retail .invoice {
+    padding: 0;
+    border: 0;
+  }
+  .retail table {
+    white-space: normal;
+    font-size: 11px;
+  }
+  .retail td,
+  .retail th {
+    padding: 4px;
+  }
+  .retail .scroll {
+    overflow: visible;
+  }
+}
