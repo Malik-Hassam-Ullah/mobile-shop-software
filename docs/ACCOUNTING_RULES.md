@@ -1,3 +1,7 @@
+Keep all real posting disabled until the owner and accountant review D07. Migration 002 covers period, numeric lines, one source event, immutability and deferred balance. Account mapping and reversal services are pending.
+
+### M13 — Double-entry accounting and branch financial control
+
 Build accounting foundation before operational postings. Single company chart of accounts, branch/cost-center dimensions on journal lines, optional source/destination/partner dimensions for interbranch clearing, customer/supplier subledgers. Branch reports derive from ledger and relevant allocations; owner consolidates. Do not create separate independently mutable customer/supplier balances. Cache/projection balances must reconcile to ledger.
 
 **Screens and actions**
@@ -32,3 +36,10 @@ Build accounting foundation before operational postings. Single company chart of
 | Transfer receipt | Destination inventory 100,000 | Inventory in transit 100,000 | Same carrying cost, no new purchase |
 | Approved missing inventory | Inventory loss expense 10,000 | Inventory 10,000 | Policy specific approved reason |
 | Cash deposit to bank | Bank 30,000 | Cash 30,000 | Internal asset movement |
+| Approved cash shortage 100 | Cash over/short expense 100 | Cash 100 | Review before posting |
+| Customer prepayment | Cash/Bank | Customer advances liability | Allocate as approved on future sale |
+
+Tax handling must be configurable by valid jurisdiction, effective dates, inclusive/exclusive rate, product category and posting mappings; verify Pakistan tax/invoicing obligations with qualified local accountant before live use. Do not assume a specific rate or government integration; no fake PTA/FBR integrations.
+
+**Acceptance:** implement a fixture with opening cash, stock, credit purchase, cash/credit sale, transfer, expense, collection, supplier payment, partial return, register close. Every posted entry balanced; inventory projection equals inventory carrying value; AR/AP totals equal subledger outstanding; trial balance balanced; no sale after lock; authorized reversal leaves trace. Branch sales/expenses add to consolidated values after explicit HQ adjustments, and transfers do not inflate income. Reconciliation tests verify with exact decimal values.
+
