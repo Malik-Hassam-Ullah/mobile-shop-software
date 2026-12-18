@@ -1,5 +1,4 @@
-
----
+Implemented routes are /login, /admin/dashboard and /branch/dashboard (authorized branch directory only), /admin/branches/:id and /branch/branches/:id. Login uses POST auth/login, session uses GET auth/me, directories and detail use GET branches and branches/:id. Other screens below remain planned.
 
 ## 3. Portals, navigation and route inventory
 
@@ -64,4 +63,6 @@ Mobile: branch-aware app header; bottom nav Admin = Home, Stock, Approvals, Repo
 Every list: header/breadcrumb, authorized primary CTA, search, status/date/location filters, row count, paginated/sortable results (server-side, default 25/50, bounded max), empty state, loading/skeleton, recoverable error and retry, selected-row count for safe bulk actions, authorized export. Details: summary, status, document metadata, linked records, approval/audit timeline, actions (status and permissions control). Forms: required markers, inline errors, review of totals, preserve unsaved draft, confirm sensitive actions, submit disabled while processing, success notice with view/print link. A button must do real work or be absent (not a fake action).
 
 Global search permissions: search allowed records by invoice, SKU/model, barcode, exact IMEI or customer phone; redact private records and costs for unauthorized users. Never return all IMEIs or customer phone directories to mobile caches by default.
-Login → POST auth/login → GET auth/me. Both dashboards → GET branches → GET branches/:id. Other planned resources follow API.md §9.
+
+---
+
