@@ -1,4 +1,4 @@
-Current routes under /api/v1 are GET health/live, health/ready, auth/me, branches, branches/:id and POST auth/login, auth/refresh, auth/logout. Supply Origin matching APP_ORIGIN and X-ERP header value 1 for writes. Login takes login and password. Use cookies for subsequent requests. Branch filters support q, branchId, page and pageSize. All additional resources below are planned.
+Current routes under /api/v1 are GET health/live, health/ready, auth/me, branches, branches/:id and POST auth/login, auth/refresh, auth/logout. Supply Origin matching APP_ORIGIN and X-ERP header value 1 for writes. GET auth/options exposes only active branch names and codes and role names for the single business. POST auth/login requires branch (code or *), role (exact name), login (username or email) and password. Only branches.all can request *. Invalid assignments return the same 401 as incorrect credentials. GET auth/me includes branch (code or null for company). Login options never grant authorization. Use cookies for subsequent requests. Branch filters support q, branchId, page and pageSize. All additional resources below are planned.
 
 ## 9. API contract (versioned and typed)
 
@@ -83,4 +83,5 @@ Content-Type: application/json
 The quote, exact IDs, item availability and sum are validated on backend; example amount is illustrative, dependent on configured product prices. Successful response includes saleId, invoiceNo, total/tax/discount/paid/due as decimal strings, invoice URL or render data, commit time, requestId. Conflict code DEVICE_UNAVAILABLE, PRICE_CHANGED, DISCOUNT_APPROVAL_REQUIRED, REGISTER_CLOSED, INSUFFICIENT_STOCK, PERIOD_LOCKED or IDEMPOTENCY_CONFLICT with safe correction. Never accept client cost/profit/ledger or status as authoritative.
 
 ---
+
 
