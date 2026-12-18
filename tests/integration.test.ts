@@ -1,0 +1,55 @@
+import 'dotenv/config'
+import {randomBytes} from 'node:crypto'
+import {execFileSync} from 'node:child_process'
+import request from 'supertest'
+import {createApp} from '../apps/api/src/app'
+import {connect} from '../packages/database/db'
+import {seed} from '../packages/database/demo'
+import type {INestApplication} from '@nestjs/common'
+import {hash} from 'argon2'
+const url=new URL(process.env.TEST_DATABASE_URL!)
+if(url.pathname!=='/erp_test'||!['localhost','127.0.0.1'].includes(url.hostname)||url.search||process.env.NODE_ENV!=='test')throw Error('Requires isolated erp_test')
+const db=connect(url.href)
+let app:INestApplication
+const password=randomBytes(24).toString('hex')
+const origin='http://127.0.0.1:5173'
+beforeAll(async()=>{
+ process.env.APP_ORIGIN=origin
+ execFileSync(process.execPath,[require.resolve('prisma/build/index.js'),'migrate','deploy'],{env:{...process.env,DATABASE_URL:url.href}})
+ if(!await db.organization.count())await seed(db,password)
+ else{
+ if((await db.organization.findMany()).map(x=>x.name).join()!=='Demo Mobile Retail')throw Error('Unexpected test tenant')
+ await db.user.updateMany({where:{login:{in:['owner','b01','b02']}},data:{passwordHash:await hash(password),active:true}})
+ }
+ app=await createApp(db)
+ await app.init()
+},90000)
+afterAll(async()=>{await app?.close();await db.$disconnect()})
+const client=()=>request.agent(app.getHttpServer()).set('Origin',origin).set('X-ERP','1')
+const base='/api/v1'
+test('health and request protection',async()=>{
+ await client().get(base+'/health/ready').expect(200)
+ await request(app.getHttpServer()).post(base+'/auth/login').send({}).expect(403)
+ await client().post(base+'/auth/login').send({login:'owner',password:'incorrect'}).expect(401)
+ await client().get(base+'/branches').expect(401)
+})
+test('owner sees ten, managers only assigned rows, no cross-branch ID or filter access',async()=>{
+ const owner=client()
+ await owner.post(base+'/auth/login').send({login:'owner',password}).expect(201)
+ const {body:{data}}=await owner.get(base+'/branches').expect(200)
+ expect(data).toHaveLength(10)
+ for(const i of [0,1]){
+ const user=client(),login=data[i].code.toLowerCase()
+ await user.post(base+'/auth/login').send({login,password}).expect(201)
+ expect((await user.get(base+'/branches').expect(200)).body.data).toEqual([data[i]])
+ await user.get(base+'/branches/'+data[i].id).expect(200)
+ await user.get(base+'/branches/'+data[1-i].id).expect(404)
+ expect((await user.get(base+'/branches?branchId='+data[1-i].id)).body.data).toEqual([])
+ await user.post(base+'/auth/refresh').send({}).expect(201)
+ await db.user.update({where:{login},data:{active:false}})
+ try{await user.get(base+'/auth/me').expect(401)}
+ finally{await db.user.update({where:{login},data:{active:true}})}
+ await user.post(base+'/auth/logout').send({}).expect(201)
+ await user.get(base+'/auth/me').expect(401)
+ }
+},20000)
