@@ -1,3 +1,4 @@
+import { PasswordForm } from "./access";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -296,13 +297,19 @@ function App() {
         </button>
       </header>
       {exit.error && <p role="alert">Sign out failed. Try again.</p>}
-      <Workspace
-        key={user.login + user.branch}
-        user={user}
-        base={base}
-        shops={<Shops user={user} />}
-        shop={<Shop user={user} />}
-      />
+      {user.forceChange ? (
+        <div className="content">
+          <PasswordForm />
+        </div>
+      ) : (
+        <Workspace
+          key={user.login + user.branch}
+          user={user}
+          base={base}
+          shops={<Shops user={user} />}
+          shop={<Shop user={user} />}
+        />
+      )}
     </>
   );
 }
