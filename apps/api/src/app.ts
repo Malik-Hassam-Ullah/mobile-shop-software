@@ -1,4 +1,6 @@
 import "reflect-metadata";
+import { post, snapshot } from "./retail";
+import { command } from "../../../packages/contracts/retail";
 import {
   Module,
   Controller,
@@ -254,6 +256,21 @@ class Portal {
       throw error;
     }
   }
+  @Get("retail")
+  async retail(@Req() req: Request) {
+    return snapshot(this.db, await this.current(req));
+  }
+  @Post("retail")
+  async submit(@Req() req: Request, @Body() body: unknown) {
+    const user = await this.current(req);
+    return post(
+      this.db,
+      user,
+      command.parse(body),
+      z.uuid().parse(req.headers["idempotency-key"]),
+      req.res!.locals.id,
+    );
+  }
   @Get("auth/me") async me(@Req() req: Request): Promise<Identity> {
     const user = await this.current(req);
     return {
@@ -373,12 +390,10 @@ export async function createApp(db: ReturnType<typeof connect>) {
         (req.headers.origin !== process.env.APP_ORIGIN ||
           req.headers["x-erp"] !== "1")
       ) {
-        res
-          .status(403)
-          .json({
-            error: { code: "ORIGIN", message: "Invalid origin" },
-            requestId: id,
-          });
+        res.status(403).json({
+          error: { code: "ORIGIN", message: "Invalid origin" },
+          requestId: id,
+        });
         return;
       }
       next();
@@ -400,15 +415,16 @@ export async function createApp(db: ReturnType<typeof connect>) {
         422: "Check the submitted fields.",
         429: "Too many attempts. Try again later.",
       };
-      res
-        .status(status)
-        .json({
-          error: {
-            code: "HTTP_" + status,
-            message: message[status] || "Request failed. Please retry.",
-          },
-          requestId: res.locals.id,
-        });
+      res.status(status).json({
+        error: {
+          code: "HTTP_" + status,
+          message:
+            status === 409 && err instanceof HttpException
+              ? err.message
+              : message[status] || "Request failed. Please retry.",
+        },
+        requestId: res.locals.id,
+      });
     },
   });
   if (process.env.NODE_ENV === "development")
