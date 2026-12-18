@@ -1,0 +1,74 @@
+{
+  "name": "shop-erp",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "concurrently -k \"tsx apps/api/src/main.ts\" \"vite apps/web\"",
+    "generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed:demo": "tsx packages/database/demo.ts",
+    "lint": "eslint apps tests packages",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --runInBand --testRegex unit.test.ts && vitest run apps/web",
+    "test:integration": "jest --runInBand --testRegex integration.test.ts",
+    "test:e2e": "playwright test",
+    "build": "tsc -p tsconfig.build.json && vite build apps/web",
+    "verify": "pnpm generate && pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build && pnpm test:e2e"
+  },
+  "jest": {
+    "transform": {
+      "^.+\\.tsx?$": [
+        "ts-jest",
+        {
+          "tsconfig": "tsconfig.build.json"
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "@nestjs/common": "11",
+    "@nestjs/core": "11",
+    "@nestjs/platform-express": "11",
+    "@nestjs/swagger": "latest",
+    "@nestjs/throttler": "latest",
+    "@prisma/client": "7",
+    "@prisma/adapter-pg": "7",
+    "pg": "latest",
+    "argon2": "latest",
+    "cookie-parser": "latest",
+    "helmet": "latest",
+    "reflect-metadata": "latest",
+    "rxjs": "latest",
+    "dotenv": "latest",
+    "zod": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-router-dom": "latest",
+    "@tanstack/react-query": "latest",
+    "lucide-react": "latest"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "prisma": "7",
+    "vite": "8",
+    "@tailwindcss/vite": "latest",
+    "tailwindcss": "latest",
+    "@types/node": "24",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@types/express": "latest",
+    "@types/cookie-parser": "latest",
+    "@types/jest": "latest",
+    "@types/supertest": "latest",
+    "tsx": "latest",
+    "concurrently": "latest",
+    "jest": "30",
+    "ts-jest": "29",
+    "supertest": "latest",
+    "vitest": "latest",
+    "@playwright/test": "latest",
+    "eslint": "10",
+    "typescript-eslint": "latest",
+    "prettier": "latest"
+  }
+}
