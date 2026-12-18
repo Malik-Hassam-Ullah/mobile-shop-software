@@ -24,3 +24,6 @@ Agent can build configurable defaults in development so work continues, but cann
 | D16 | Actual uptime, access revocation, monitoring, support operator, deployment authority | Staging first, owner approval before live deploy; tested backup and restore required |
 
 ---
+
+D17 2026-12-18. Reversible development choice. Native Windows PostgreSQL 18 runs in .local/pg at port 55483 because Docker unavailable. API 31583 avoids occupied 3100. Development cookies are HTTP-only, SameSite Strict, loopback only by design. Do not expose this development system. Production remains blocked pending TLS, MFA, restricted database roles and security review.
+D18 2026-12-18. Owner requested separate commits per changed project file and ongoing pushes to GitHub main. Local secrets, logs and runtime data excluded.
