@@ -85,3 +85,7 @@ The quote, exact IDs, item availability and sum are validated on backend; exampl
 ---
 
 
+
+## Retail slice
+GET /api/v1/retail provides an authenticated snapshot for the selected scope including the catalog, balances, devices, permitted documents, register sessions and ledger. Cost and accounting fields are permission gated. The pilot must replace whole-scope reads with bounded projections.
+POST /api/v1/retail takes Idempotency-Key (UUID) and an action defined in packages/contracts/retail.ts. Payload branchId must match the session or be an active shop in the owner organization. POST returns the result id. A replay returns the same result. A changed payload returns 409. No command is queued offline. GET and POST /api/v1/access and POST /api/v1/auth/password use packages/contracts/access.ts. Company-level administration requires unrestricted admin access. A password change revokes all sessions.
