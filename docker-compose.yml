@@ -1,0 +1,35 @@
+x-app: &app
+  build: .
+  environment:
+    NODE_ENV: development
+    APP_ORIGIN: http://127.0.0.1:5173
+    DATABASE_URL: postgresql://shop:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/erp_dev
+    WEB_HOST: 0.0.0.0
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_DB: erp_dev
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    ports: ["127.0.0.1:55484:5432"]
+    volumes:
+      - shopdata:/var/lib/postgresql
+      - ./scripts/test-db.sql:/docker-entrypoint-initdb.d/test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U shop -d erp_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  migrate:
+    <<: *app
+    depends_on:
+      db: {condition: service_healthy}
+    command: ["pnpm","db:migrate"]
+  app:
+    <<: *app
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:5173:5173"]
+volumes:
+  shopdata:
