@@ -1,3 +1,4 @@
+Node 24.12, pnpm 11.25, Nest 11, Prisma 7, PostgreSQL 18 and React 19. Root dependencies, four workspace packages, Vite same-origin development proxy. See pnpm-lock.yaml for resolved versions.
 
 ## 2. Technical decisions and deployment topology
 
@@ -104,4 +105,8 @@ mobile-shop-erp/
   tests/e2e/
   .github/workflows/
 ```
+
+Feature-first frontend: component → query/mutation → typed HTTP client → backend API; no direct browser SQL. Backend module: controller → permission/scope guard → application service → domain validation → transactional repository → outbox. Keep modules separable; business workflows may use cross-module transaction services, never HTTP calls between local modules. Do not create unused boilerplate for non-scope apps.
+
+---
 
