@@ -43,3 +43,7 @@ Tax handling must be configurable by valid jurisdiction, effective dates, inclus
 
 **Acceptance:** implement a fixture with opening cash, stock, credit purchase, cash/credit sale, transfer, expense, collection, supplier payment, partial return, register close. Every posted entry balanced; inventory projection equals inventory carrying value; AR/AP totals equal subledger outstanding; trial balance balanced; no sale after lock; authorized reversal leaves trace. Branch sales/expenses add to consolidated values after explicit HQ adjustments, and transfers do not inflate income. Reconciliation tests verify with exact decimal values.
 
+
+## Implemented development postings
+The demo chart is defined in packages/database/demo.ts. Purchases debit 110 and credit 100 or 200. Sales debit 100 or 120 and 500, credit 400 and 110. Returns debit 410 and 110, credit 500 and 100 or 120. Collections debit 100 and credit 120. Bill payments debit 200 and credit 100. Cash expenses debit 600 and credit 100. Dispatch debits 115 and credits 110. Receipt debits destination 110 and credits source 115. Branch lines can be unbalanced in isolation. Review the company total. No tax, HQ allocation or branch balance sheet is claimed.
+Cost is actual per device. Accessory cost comes from the branch balance times quantity issued divided by available count, rounded to the nearest paisa. A final issue consumes the residual. Returns restore original recorded cost. Drawer float is counted and does not create a journal. Opening books must be reconciled separately before a pilot.
