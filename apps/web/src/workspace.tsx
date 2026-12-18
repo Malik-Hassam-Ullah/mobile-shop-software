@@ -53,6 +53,16 @@ export function Workspace({
     [open, toggle] = useState(false);
   const [review, confirm] = useState<Review | null>(null),
     [message, notify] = useState("");
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    const sync = () => setOnline(navigator.onLine);
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, []);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (review) dialog.current?.showModal();
@@ -68,6 +78,7 @@ export function Workspace({
     refetchInterval: 30000,
   });
   const send = useMutation({
+    networkMode: "always",
     mutationFn: ({ a, key }: Review) => api<{ id: string }>("retail", a, key),
     onSuccess: async (result, { a }) => {
       await cache.invalidateQueries({ queryKey: ["retail"] });
@@ -169,6 +180,7 @@ export function Workspace({
         <small>Development · PKR</small>
       </nav>
       <section className="content">
+        {!online && <p role="alert">Offline. Reconnect before posting.</p>}
         <div className="bar top">
           <div>
             <small>
@@ -339,6 +351,9 @@ export function Workspace({
             </small>
             <h2>Confirm {review.a.kind.toLowerCase()}</h2>
             <p>{review.summary}</p>
+            {!online && (
+              <p role="alert">Offline. Reconnect and confirm again.</p>
+            )}
             {send.error && <p role="alert">{send.error.message}</p>}
             <div className="bar">
               <button disabled={send.isPending} onClick={() => confirm(null)}>
@@ -347,7 +362,9 @@ export function Workspace({
               <button
                 className="act"
                 disabled={send.isPending}
-                onClick={() => send.mutate(review)}
+                onClick={() => {
+                  if (online) send.mutate(review);
+                }}
               >
                 {send.isPending ? "Saving…" : send.error ? "Retry" : "Confirm"}
               </button>
