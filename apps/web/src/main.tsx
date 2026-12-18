@@ -27,7 +27,7 @@ function Shops({user}:{user:Identity}){
  return <><small>{user.role.toUpperCase()}</small><h1>{user.admin?'All branches':'My branches'}</h1>
  <div className="search"><Search size={18}/><input aria-label="Search branches" placeholder="Search by name or code" value={q} onChange={e=>set(e.target.value)}/></div>
  {shops.isLoading&&'Loading branches…'}{shops.error&&<Retry retry={shops.refetch}/>}
- {shops.data&&<><p>{shops.data.meta.total} results</p><div className="rows">{shops.data.data.map(s=><Link key={s.id} to={'../branches/'+s.id}><b>{s.code}</b><strong>{s.name}</strong><em>{s.active?'Active':'Archived'}</em><ChevronRight size={18}/></Link>)}</div></>}</>
+ {shops.data&&<><p>{shops.data.meta.total} {shops.data.meta.total===1?'result':'results'}</p><div className="rows">{shops.data.data.map(s=><Link key={s.id} to={'../branches/'+s.id}><b>{s.code}</b><strong>{s.name}</strong><em>{s.active?'Active':'Archived'}</em><ChevronRight size={18}/></Link>)}</div></>}</>
 }
 function Shop(){
  const {id}=useParams()
@@ -39,7 +39,7 @@ function Shop(){
 function App(){
  const identity=useQuery({queryKey:['me'],queryFn:()=>api<Identity|null>('auth/me'),refetchInterval:60000})
  const user=identity.data
- const exit=useMutation({mutationFn:()=>api('auth/logout',{}),onSuccess:()=>{cache.clear();window.location.replace('/login')}})
+ const exit=useMutation({mutationFn:()=>api('auth/logout',{}),onSuccess:()=>{cache.setQueryData(['me'],null);cache.removeQueries({predicate:query=>query.queryKey[0]!=='me'});window.location.replace('/login')}})
  if(identity.error)return <Retry retry={identity.refetch}/>
  if(identity.isPending)return <p>Checking session…</p>
  if(!user)return <Routes><Route path="/login" element={<Login/>}/><Route path="*" element={<Navigate replace to="/login"/>}/></Routes>
@@ -49,3 +49,4 @@ function App(){
  <section><Routes><Route path={base}><Route path="dashboard" element={<Shops user={user}/>}/><Route path="branches/:id" element={<Shop/>}/></Route><Route path="*" element={<Navigate replace to={base+'/dashboard'}/>}/></Routes></section></main></>
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><QueryClientProvider client={cache}><BrowserRouter><App/></BrowserRouter></QueryClientProvider></React.StrictMode>)
+
