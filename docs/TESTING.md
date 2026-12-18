@@ -1,5 +1,4 @@
-
----
+Run pnpm verify after explicit demo seed. Windows local cluster SQL tests use scripts/db-check.ps1. T01 and T02 remain partial until all transports, revocations and mutations are covered.
 
 ## 15. Verification plan and final acceptance scenarios
 
