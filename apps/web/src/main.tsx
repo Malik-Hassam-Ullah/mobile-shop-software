@@ -40,7 +40,10 @@ import "./style.css";
 import { Workspace } from "./workspace";
 
 const cache = new QueryClient({
-  defaultOptions: { queries: { retry: false } },
+  defaultOptions: {
+    mutations: { networkMode: "always" },
+    queries: { retry: false },
+  },
 });
 function Brand() {
   return (
@@ -312,3 +315,6 @@ createRoot(document.getElementById("root")!).render(
     </QueryClientProvider>
   </React.StrictMode>,
 );
+
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  void navigator.serviceWorker.register("/sw.js");
