@@ -69,7 +69,7 @@ class Portal {
  }
  private async current(req:Request){
  const session=await this.db.session.findFirst({where:{access:digest(req.cookies.sid||''),revoked:false,expires:{gt:new Date()},until:{gt:new Date()},user:{active:true}},select:{user:{select:{id:true,login:true,orgId:true,role:true}}}})
- if(!session)throw new UnauthorizedException()
+ if(!session){if(req.cookies.rid)req.res!.setHeader('X-Session-Refresh','1');throw new UnauthorizedException()}
  return session.user
  }
  @Get('auth/me') async me(@Req() req:Request):Promise<Identity>{
@@ -118,3 +118,4 @@ export async function createApp(db:ReturnType<typeof connect>){
  if(process.env.NODE_ENV==='development')SwaggerModule.setup('api/docs',app,SwaggerModule.createDocument(app,new DocumentBuilder().setTitle('Shop ERP').setVersion('1').build()))
  return app
 }
+
