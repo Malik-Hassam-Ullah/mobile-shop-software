@@ -6,3 +6,6 @@ Preserved contract and initialized repository.
 - Added rotating cookie sessions and branch-scoped access checks. Fixed refresh calls on anonymous visits.
 - Added SQL journal invariants and test fixtures, Playwright responsive checks and pull request verification workflow.
 - Added reference-style branch and role login, active branch scope, email and username lookup and server-side context validation.
+- Added normalized retail tables, serialized and quantity stock, transfers, POS, drawer, supplier and customer settlements, full returns, cash expenses, printable documents and provisional journals.
+- Added operational dashboard, transaction search and filters, team provisioning, session security and audit listing.
+- Added standalone manifest and offline fallback for built assets, reconciliation checks and Windows test restore drill.
