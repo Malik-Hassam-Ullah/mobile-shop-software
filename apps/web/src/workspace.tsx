@@ -1,3 +1,5 @@
+import { Access } from "./access";
+import { ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   useLocation,
@@ -143,6 +145,12 @@ export function Workspace({
     ["expenses", "Expenses", Banknote, can(s, "EXPENSE")],
     ["accounts", "Accounts", BookOpen, s.grants.includes("finance.read")],
     ["history", "History", History, true],
+    [
+      "access",
+      user.admin && !user.branch ? "Team & access" : "Security",
+      ShieldCheck,
+      true,
+    ],
   ] as const;
   const title =
     path === "products/new"
@@ -237,6 +245,7 @@ export function Workspace({
                   </>
                 }
               />
+              <Route path="access" element={<Access s={s} />} />
               <Route path="branches" element={shops} />
               <Route path="branches/:id" element={shop} />
               <Route path="inventory" element={<Stock {...context} />} />
