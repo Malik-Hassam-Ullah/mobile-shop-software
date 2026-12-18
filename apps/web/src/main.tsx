@@ -17,7 +17,6 @@ import {
 import {
   ArrowRight,
   Smartphone,
-  Store,
   LogOut,
   ChevronRight,
   Search,
@@ -38,6 +37,7 @@ import type {
   LoginOptions,
 } from "../../../packages/contracts";
 import "./style.css";
+import { Workspace } from "./workspace";
 
 const cache = new QueryClient({
   defaultOptions: { queries: { retry: false } },
@@ -292,27 +292,14 @@ function App() {
           <LogOut size={18} />
         </button>
       </header>
-      <main className="workspace">
-        {exit.error && <p role="alert">Sign out failed. Try again.</p>}
-        <nav>
-          <Link to={base + "/dashboard"}>
-            <Store size={19} />
-            Branches
-          </Link>
-        </nav>
-        <section>
-          <Routes>
-            <Route path={base}>
-              <Route path="dashboard" element={<Shops user={user} />} />
-              <Route path="branches/:id" element={<Shop user={user} />} />
-            </Route>
-            <Route
-              path="*"
-              element={<Navigate replace to={base + "/dashboard"} />}
-            />
-          </Routes>
-        </section>
-      </main>
+      {exit.error && <p role="alert">Sign out failed. Try again.</p>}
+      <Workspace
+        key={user.login + user.branch}
+        user={user}
+        base={base}
+        shops={<Shops user={user} />}
+        shop={<Shop user={user} />}
+      />
     </>
   );
 }
