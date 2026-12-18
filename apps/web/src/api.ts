@@ -5,6 +5,7 @@ async function call(path:string,body?:unknown){
 export async function api<T>(path:string,body?:unknown):Promise<T>{
  let res=await call(path,body)
  if(res.status===401&&!body){
+ if(path==='auth/me'&&!res.headers.has('X-Session-Refresh'))return null as T
  refresh??=call('auth/refresh',{}).then(r=>r.ok).finally(()=>refresh=undefined)
  if(await refresh)res=await call(path)
  else if(path!=='auth/me')window.location.replace('/login')
@@ -15,3 +16,4 @@ export async function api<T>(path:string,body?:unknown):Promise<T>{
  }
  return res.json()
 }
+
