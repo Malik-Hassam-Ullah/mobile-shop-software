@@ -1,0 +1,34 @@
+Build accounting foundation before operational postings. Single company chart of accounts, branch/cost-center dimensions on journal lines, optional source/destination/partner dimensions for interbranch clearing, customer/supplier subledgers. Branch reports derive from ledger and relevant allocations; owner consolidates. Do not create separate independently mutable customer/supplier balances. Cache/projection balances must reconcile to ledger.
+
+**Screens and actions**
+- Chart of accounts: code, account name, type (ASSET, LIABILITY, EQUITY, REVENUE, COGS, EXPENSE), parent hierarchy, normal balance, whether postable/control account, active flag. Unique code, no cycles, no posting into group account, disable if unused or controlled migration; restricted manual posting to control accounts.
+- Financial periods: start/end, open/locked/closed, close/reopen approval, close checklist. Posting dates must fall in open period. Late correction uses current period plus reference unless authorized reopen; confirm fiscal year and accounting policy.
+- Journal list/detail: number, effective date, source document, posting user, description, status; lines account, branch/cost-center, debit or credit, customer/supplier/payment/device links. Draft manual journal validates balanced amounts; submit/approve/post/reverse. Automated posting is service-generated, immutable.
+- Account ledger: opening debit/credit, transaction date/number, source, memo, debit, credit, running balance, closing; date range and branch filters, drilldown and export.
+- Cash book, bank book, receivables/payables and aging: opening, posted transactions, running totals and document allocations. Aging buckets Current, 1–30, 31–60, 61–90, 90+ days configurable.
+- Trial balance: beginning, period debit/credit, closing per account; total debits equal credits. P&L: net sales (returns/discounts per policy), cost of sales, gross profit, operating expenses and net profit; avoid double subtract of discount if revenue already net. Balance sheet: assets, liabilities, equity; as-of date; assets = liabilities + equity. Cash flow: operating/investing/financing mappings; accountant-reviewed method, cash and equivalents reconcile.
+- Branch P&L, branch assets/liabilities where attributable, branch cash and inventory. Shared HQ overhead allocation, interbranch balances and equity attribution need owner/accountant policy. Show "unallocated HQ" rather than inventing allocations. If branch full balance sheet cannot balance under chosen dimensions, expose branch attributable balance report and implement interbranch balancing/allocations before labeling as a branch balance sheet.
+- Opening balances wizard: import reviewed opening trial balance, inventory device/lot opening detail, open customer/supplier invoices and cash/bank balances, reconciliation at cutoff; post one controlled opening batch with correct control-account and stock linkage. Do not double count opening inventory or subledgers.
+- Journal exports, source-document drilldown and reconciliation checklist. Auditors can read approved data; posting controlled.
+
+**Journal invariants:** currency PKR default; decimal math; one positive debit or credit per line; all posted entries balanced to currency precision in one transaction; no zero/negative invalid lines; unique source+posting event to avoid duplicates; each line references chart account and appropriate org/location dimension, period, source and posting batch; all related journal/operational changes atomic; forbid edits/deletes on posted lines at service and DB privilege/constraint layer. Reversal creates new balanced journal and linked business reversal; accounting reversal alone cannot restore physical stock.
+
+**Illustrative postings (not tax or statutory accounting advice; accountant approves chart, tax basis, timing and treatment):**
+
+| Event | Debit | Credit | Notes |
+|---|---|---|---|
+| Cash sale 120,000, unit cost 100,000 | Cash 120,000; COGS 100,000 | Sales 120,000; Inventory 100,000 | Example excludes tax |
+| Credit sale 120,000, cost 100,000 | Receivables 120,000; COGS 100,000 | Sales 120,000; Inventory 100,000 | Subledger named customer |
+| Split receipt at sale | Cash 50,000; Bank 30,000; AR 40,000; COGS 100,000 | Sales 120,000; Inventory 100,000 | Exactly 120,000 sale |
+| Customer collection 20,000 | Cash/Bank 20,000 | AR 20,000 | Link original invoice |
+| Receipt before supplier bill 100,000 | Inventory 100,000 | Goods Received Not Invoiced (GRNI) 100,000 | Inventory physically received once |
+| Supplier bill matching receipt | GRNI 100,000 | AP 100,000 | Approved cost variance handled explicitly |
+| Immediate combined purchase | Inventory 100,000 | Cash/AP 100,000 | Combined receipt+billing, no duplicate posting |
+| Supplier payment 40,000 | AP 40,000 | Bank/Cash 40,000 | Link bill |
+| Cash sale return, eligible restock | Sales returns 120,000; Inventory 100,000 | Cash/refund payable 120,000; COGS 100,000 | Original cost; refund later if payable |
+| Unpaid rent 20,000 | Rent expense 20,000 | Accrued payable 20,000 | Paid cash alternative |
+| Pay accrued rent | Accrued payable 20,000 | Cash/Bank 20,000 | No new expense |
+| Inter-location transfer dispatch | Inventory in transit 100,000 | Source inventory 100,000 | Branch dimension; no revenue |
+| Transfer receipt | Destination inventory 100,000 | Inventory in transit 100,000 | Same carrying cost, no new purchase |
+| Approved missing inventory | Inventory loss expense 10,000 | Inventory 10,000 | Policy specific approved reason |
+| Cash deposit to bank | Bank 30,000 | Cash 30,000 | Internal asset movement |
