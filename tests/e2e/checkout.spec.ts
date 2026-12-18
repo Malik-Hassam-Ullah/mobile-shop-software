@@ -4,6 +4,7 @@ test("receive stock, sell one, reload and print invoice, check inventory and dra
   page,
 }, info) => {
   test.setTimeout(90000);
+  page.setDefaultTimeout(12000);
   const sku = "USB" + Date.now();
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   const link = (name: string) => page.getByRole("link", { name, exact: true });
@@ -33,11 +34,13 @@ test("receive stock, sell one, reload and print invoice, check inventory and dra
   await field("SKU").fill(sku);
   await field("Category").fill("Cables");
   await field("Brand").fill("Fixture");
-  await field("Tracking").selectOption("QTY");
+  await page.getByRole("combobox", { name: "Tracking" }).selectOption("QTY");
   await field("Selling price (PKR)").fill("25.50");
   await commit("Save product");
   await link("Receive stock →").click();
-  await field("Product").selectOption({ label: sku + " · " + sku });
+  await page
+    .getByRole("combobox", { name: "Product", exact: true })
+    .selectOption({ label: sku + " · " + sku });
   await field("Quantity").fill("3");
   await field("Supplier").fill("Test supply");
   await field("Supplier invoice").fill(sku);
